@@ -1,0 +1,13 @@
+#!/bin/sh
+# Stops drafts from being committed.
+bad=$(git diff --cached --name-only --diff-filter=ACMR -- drafts)
+for f in $(git diff --cached --name-only --diff-filter=ACMR -- 'src/content/posts/*.md' | tr ' ' '?'); do
+  if git show ":$f" | awk '/^---[[:space:]]*$/{n++; next} n==1' | grep -Eqi '^draft:[[:space:]]*"?true'; then
+    bad="$bad $f"
+  fi
+done
+if [ -n "$bad" ]; then
+  echo "Commit stopped. These are drafts:" $bad >&2
+  echo "Keep them in drafts/, or set draft: false to publish." >&2
+  exit 1
+fi

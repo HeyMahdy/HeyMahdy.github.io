@@ -1,0 +1,50 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import { formatDate, getPosts, postUrl } from '../lib/posts';
+
+const [latest, ...earlier] = await getPosts();
+---
+<Base>
+  {latest ? (
+    <div class="first" id={earlier.length ? undefined : 'posts'}>
+      <a href={postUrl(latest)}>
+        {latest.data.cover && (
+          <Image class="ill" src={latest.data.cover} alt="" widths={[700, 1400]} sizes="(max-width: 740px) 92vw, 700px" loading="eager" />
+        )}
+        <h1>{latest.data.title}</h1>
+        <p>{latest.data.summary}</p>
+        <p class="s">Latest post, {formatDate(latest.data.date)}</p>
+      </a>
+    </div>
+  ) : (
+    <p id="posts">No posts yet.</p>
+  )}
+  {earlier.length > 0 && (
+    <h2 id="posts" class="earlier">Earlier posts</h2>
+    <div>
+      {earlier.map((post) =>
+        post.data.cover ? (
+          <article class="post">
+            <a href={postUrl(post)} tabindex="-1" aria-hidden="true">
+              <Image src={post.data.cover} alt="" widths={[168, 336, 504]} sizes="168px" />
+            </a>
+            <div>
+              <h3><a href={postUrl(post)}>{post.data.title}</a></h3>
+              <p class="s">{post.data.summary}</p>
+              <p class="s d">{formatDate(post.data.date)}</p>
+            </div>
+          </article>
+        ) : (
+          <article class="post plain">
+            <p class="s">{formatDate(post.data.date)}</p>
+            <div>
+              <h3><a href={postUrl(post)}>{post.data.title}</a></h3>
+              <p class="s">{post.data.summary}</p>
+            </div>
+          </article>
+        ),
+      )}
+    </div>
+  )}
+</Base>

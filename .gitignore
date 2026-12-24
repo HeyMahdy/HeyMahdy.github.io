@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.astro/
+.DS_Store
+
+# Unpublished posts never go into git
+/drafts/
+
+# Local design references
+/blog-design.html
+/admin-design.html

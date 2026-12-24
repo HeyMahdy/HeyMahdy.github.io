@@ -1,0 +1,23 @@
+---
+import { getEntry, render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+
+const about = (await getEntry('about', 'about'))!;
+const { Content } = await render(about);
+const { email, github, cv, scholar } = about.data;
+const links = [
+  { label: 'Email', href: email && `mailto:${email}` },
+  { label: 'GitHub', href: github },
+  { label: 'CV', href: cv },
+  { label: 'Google Scholar', href: scholar },
+].filter((l) => l.href);
+---
+<Base title="About">
+  <section class="about">
+    <h1>About me</h1>
+    <Content />
+    {links.length > 0 && (
+      <p class="s">{links.map((l, i) => <>{i > 0 && ', '}<a href={l.href}>{l.label}</a></>)}</p>
+    )}
+  </section>
+</Base>

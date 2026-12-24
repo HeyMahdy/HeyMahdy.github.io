@@ -1,0 +1,38 @@
+---
+import 'katex/dist/katex.min.css';
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { citation, formatDate, getPosts, readingMinutes } from '../../lib/posts';
+
+export async function getStaticPaths() {
+  return (await getPosts()).map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+const { post } = Astro.props;
+const { title, summary, date, code, cover } = post.data;
+const { Content } = await render(post);
+---
+<Base title={title} description={summary}>
+  <article>
+    <h1>{title}</h1>
+    <p class="s">{formatDate(date)}, {readingMinutes(post.body)} minute read.{code && <> <a href={code}>Code</a></>}</p>
+    {cover && <Image class="ill cover" src={cover} alt="" widths={[700, 1400]} sizes="(max-width: 740px) 92vw, 700px" loading="eager" />}
+    <Content />
+    <h2>Cite this post</h2>
+    <pre><code>{citation(post)}</code></pre>
+    <p><a href="/">Back to all posts</a></p>
+  </article>
+</Base>
+<script>
+  for (const button of document.querySelectorAll<HTMLButtonElement>('button.copy')) {
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(button.previousElementSibling?.textContent ?? '');
+        button.textContent = 'Copied';
+      } catch {
+        button.textContent = 'Select the code to copy';
+      }
+      setTimeout(() => (button.textContent = 'Copy code'), 1800);
+    });
+  }
+</script>
